@@ -6,10 +6,35 @@ BGP route policy anomaly detector。零依赖 Python 3.10+；text/json 双出口
 
 ```bash
 cd aspathlens
-python -m pip install -e .
+python -m pip install "aspathlens @ git+https://github.com/xuange-hu/aspathlens@v1"
 python -m aspathlens --policy config/example.policy
 python -m aspathlens --policy config/example.policy --format json
 python -m aspathlens --policy config/example.policy --fail-on high
+```
+
+第一条命令输出：
+
+```text
+aspathlens report
+  routes      : 3
+  findings    : 8
+  [high    ] AP001 example.policy:2 private ASN in public path
+             evidence: asn=64512 | route 10.0.0.0/8 64512 65000 permit rov=yes max-prefix=100
+  [high    ] AP001 example.policy:3 private ASN in public path
+             evidence: asn=65000 | route 192.0.2.0/25 65000 65000 65000 65000 65000 65000 65000 permit rov=no
+  [high    ] AP003 example.policy:3 over-specific prefix
+             evidence: prefix=192.0.2.0/25 len=25/32 | route 192.0.2.0/25 65000 65000 65000 65000 65000 65000 65000 permit rov=no
+  [high    ] AP005 example.policy:3 route without ROV validation
+             evidence: route 192.0.2.0/25 65000 65000 65000 65000 65000 65000 65000 permit rov=no
+  [high    ] AP001 example.policy:4 private ASN in public path
+             evidence: asn=65010 | route 203.0.113.0/24 65010 permit max-prefix=50
+  [high    ] AP005 example.policy:4 route without ROV validation
+             evidence: route 203.0.113.0/24 65010 permit max-prefix=50
+  [medium  ] AP002 example.policy:3 excessive AS prepend
+             evidence: asn=65000 prepends=7 | route 192.0.2.0/25 65000 65000 65000 65000 65000 65000 65000 permit rov=no
+  [medium  ] AP004 example.policy:3 no max-prefix guard
+             evidence: route 192.0.2.0/25 65000 65000 65000 65000 65000 65000 65000 permit rov=no
+  note: policy text may not reflect live RIB; cross-check with route views before acting
 ```
 
 ## 设计要点
